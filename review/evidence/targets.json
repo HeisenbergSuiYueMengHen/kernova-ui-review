@@ -1,0 +1,102 @@
+{
+  "history": [
+    {
+      "class": "android.view.View",
+      "bounds": "[807,349][1027,475]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[53,506][1027,690]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[53,722][1027,912]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[902,755][1028,881]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[21,2169][367,2316]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[367,2169][713,2316]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[713,2169][1059,2316]",
+      "long-clickable": "false",
+      "selected": "true"
+    }
+  ],
+  "tasks": [
+    {
+      "class": "android.view.View",
+      "bounds": "[106,738][527,864]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[553,738][974,864]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[106,890][326,1016]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[53,1206][1027,1396]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[902,1239][1028,1365]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[839,152][1059,278]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[21,2169][367,2316]",
+      "long-clickable": "false",
+      "selected": "false"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[367,2169][713,2316]",
+      "long-clickable": "false",
+      "selected": "true"
+    },
+    {
+      "class": "android.view.View",
+      "bounds": "[713,2169][1059,2316]",
+      "long-clickable": "false",
+      "selected": "false"
+    }
+  ]
+}

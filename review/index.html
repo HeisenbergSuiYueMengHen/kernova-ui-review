@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KUI 设计审查室 · Convert</title>
+<style>
+:root{--ink:#12243e;--text:#354662;--muted:#536681;--blue:#124fd2;--bg:#f2f5fa;--line:#dce3ed;--error:#ad361e;--good:#027457;--p:clamp(18px,2.2vw,36px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff}
+button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{display:inline-flex;gap:8px;align-items:center;justify-content:center;background:white;border:1px solid var(--line);min-height:42px;padding:6px 13px;border-radius:9px;font-weight:560}button:hover{background:#eff4ff}button:disabled{opacity:.4;cursor:auto}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #db801b;outline-offset:3px}
+button.active,button.primary{border-color:var(--blue);background:var(--blue);color:white}a{color:var(--blue);text-underline-offset:.25em}
+header{display:flex;align-items:center;padding:15px 24px;gap:16px;border-bottom:1px solid var(--line);min-height:78px}
+.logo{width:40px;height:40px;display:block}.brand{display:flex;align-items:center;gap:12px;font-weight:720;font-size:20px;letter-spacing:-.3px}
+#build{color:var(--muted);font-size:15px}#actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(276px,23vw) minmax(364px,1fr) minmax(382px,34%);height:calc(100dvh - 78px)}
+aside,article,section{overflow-y:auto;scrollbar-width:thin}aside{border-right:1px solid var(--line)}.bar{position:sticky;top:0;background:white;padding:20px 18px 12px;border-bottom:1px solid var(--line);z-index:2}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);border-radius:10px;background:var(--bg);padding:4px;margin-bottom:12px}
+#tabs button{border:none;background:transparent;border-radius:7px;min-height:38px;padding:5px;color:var(--muted)}
+#tabs .active{color:var(--blue);background:white;box-shadow:0 1px 4px #11294715}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}select,input,textarea{border:1px solid #cdd6e4;background:white;border-radius:8px;padding:9px;min-width:0;width:100%;font-size:15px}#count{margin-top:14px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+#list{padding:9px}#list button{width:100%;min-height:56px;justify-content:flex-start;border:none;text-align:left;line-height:1.42;font-size:15px;padding:12px 10px;font-weight:500}#list button[aria-current=true]{background:#eaf1ff;color:#1046b4;font-weight:650}
+.code{font:600 14px ui-monospace,monospace;letter-spacing:.2px;color:var(--muted);white-space:nowrap}.code.F,.F{color:var(--error)}.code.P,.P{color:var(--good)}
+section{background:var(--bg);position:relative;display:flex;flex-direction:column;align-items:center;padding:20px 16px;gap:16px}
+#evidence{display:flex;align-items:center;justify-content:center;min-height:330px;flex:auto;width:100%;position:relative}
+#evidence img,#evidence video{border-radius:14px;box-shadow:0 5px 20px #19314f16,0 0 0 1px #21355114;max-width:100%;max-height:100%;object-fit:contain;position:absolute;background:white}
+#evidence video{background:#0e192b;min-width:240px;width:auto;height:100%}
+#evidence img{cursor:zoom-in}.mediahead,#clips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}.mediahead{justify-content:space-between;min-height:32px;color:var(--muted);font-size:14px}.mediahead a{font-weight:600;text-decoration:none}
+#clips button{font-size:15px;min-height:40px}.blank{text-align:center;max-width:28ch;font-weight:600;color:var(--muted)}#plot{width:min(100%,620px)}#plot svg{display:block;width:100%;height:88px;cursor:crosshair;background:white;border-radius:9px}.player{display:flex;gap:8px;align-items:center;margin-top:8px;justify-content:center;font-size:14px;flex-wrap:wrap}.player button{font-size:14px;padding:4px 10px}
+article{padding:var(--p);border-left:1px solid var(--line)}
+#meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}#meta strong{margin-left:auto}
+h1{font-size:clamp(24px,2.15vw,32px);line-height:1.34;letter-spacing:-.5px;margin:16px 0 24px}h2{font-size:16px;margin:21px 0 6px}p{color:var(--text);margin:5px 0 12px;overflow-wrap:anywhere}
+#expect{border-left:3px solid #2462e0;padding-left:14px}
+details{color:var(--muted);font-size:14px;margin-top:20px}summary{cursor:pointer;font-weight:550}nav{display:flex;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line);justify-content:space-between}
+form label,dialog label{font-weight:600;display:block;margin-top:12px;font-size:15px}textarea{resize:vertical;min-height:86px}dialog{border:1px solid var(--line);border-radius:16px;color:var(--ink);width:min(460px,94vw);padding:24px}dialog::backdrop{background:#0e223766}dialog h2{font-size:22px;margin-top:0}dialog .end{display:flex;justify-content:end;gap:12px;margin-top:22px}#zoom{width:100vw;height:100dvh;padding:4px;border-radius:8px;background:#152032;max-height:98dvh}#zoom img{display:block;margin:auto;max-width:100%;height:auto}#zoom button{position:fixed;right:32px;top:20px}
+small{font-size:14px;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:1060px){main{grid-template-columns:265px 1fr;grid-template-rows:62vh auto;height:auto}aside{grid-row:span 2;position:sticky;top:0;max-height:100vh}article{overflow:visible}section{padding:12px}#build{display:none}#evidence{min-height:190px}header{flex-wrap:wrap;gap:8px}}
+@media(max-width:720px){main{display:flex;flex-direction:column}header{padding:12px 14px}header button{font-size:14px;padding:5px 9px}.logo{width:32px;height:32px}.brand{font-size:18px}#actions{gap:6px}aside{position:static;max-height:none}.bar{position:static;padding:12px 14px 6px}.filters{grid-template-columns:1fr 1fr}#count{margin:6px 0}#list{display:flex;overflow:auto;gap:8px;padding:8px 14px}#list button{flex:0 0 auto;min-height:44px;max-width:75vw;padding:8px 10px;border:1px solid var(--line)}section{height:max(515px,66dvh);gap:10px}article{padding:22px 18px}#meta{gap:8px}#tabs{margin-bottom:8px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+.dockpair{width:100%;max-width:620px;display:grid;gap:12px}.dockpair figure{margin:0}.dockpair figcaption{font-weight:600;padding:0 0 6px 4px;font-size:15px;color:var(--text)}.slice{position:relative;overflow:hidden;width:100%;aspect-ratio:1080/275;border-radius:12px;box-shadow:0 0 0 1px #13264014}.slice img{width:100%;height:auto;position:absolute;left:0;bottom:0;display:block}
+#evidence .slice img{border-radius:0;max-height:none}.dockpair output{text-align:center;font-size:15px;color:var(--muted)}#list button:not([aria-current=true]) .code{min-width:32px}#list button .code:after{display:block;font:500 12px system-ui}
+#list button .code.F:after{content:'待改'}#list button .code.P:after{content:'通过'}#list button .code.q:after{content:'待测'}#list button .code.D:after{content:'延期'}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1455da"/><path d="M10 9v22L30 9h-7L15 18V9zM21 22l-4 4 5 5h8z" fill="white"/></svg>KUI 设计审查</div>
+<span id="build">Convert 2.0.0</span>
+<div id="actions"><button id="base" hidden>查看基线</button><button id="load">导入</button><button id="save">导出记录</button><button id="start" class="primary">开始复测</button></div>
+</header>
+<main>
+<aside>
+<div class="bar"><div id="tabs"><button data-tab="" class="active">全部</button><button data-tab="U">界面</button><button data-tab="M">动效</button></div>
+<div class="filters"><select id="area" aria-label="筛选页面"><option value="">所有页面</option></select><select id="state" aria-label="筛选结果"><option value="">所有状态</option><option value="F">待整改</option><option value="?">待测</option><option value="P">通过</option><option value="D">延期</option></select></div>
+<div id="count" role="status"></div></div><div id="list"></div>
+</aside>
+<section aria-label="基线证据">
+<div class="mediahead"><span>2.0.0 基线证据</span><a id="original" target="_blank" rel="noopener">查看原件 ↗</a></div>
+<div id="evidence"></div><div id="plot" hidden></div><div id="clips"></div>
+</section>
+<article><div id="meta"></div><h1 id="name"></h1>
+<div id="copy"><h2>基线观察</h2><p id="observed"></p><h2>复现方法</h2><p id="steps"></p><h2>通过条件</h2><p id="expect"></p>
+<details><summary>代码定位与规范</summary><p id="src"></p><a target="_blank" href="UI.md">界面</a>　<a target="_blank" href="MOTION.md">动效</a>　<a target="_blank" href="BASELINE.md">测量方法</a></details></div>
+<form id="edit" hidden><h2>本轮复测</h2><small id="context"></small><label>结论<select id="decision"><option value="?">待测</option><option value="P">通过</option><option value="F">待整改</option><option value="D">延期（仅 P2）</option></select></label>
+<label>新证据路径或测试编号<input id="proof" autocomplete="off"></label>
+<label>实测结果或延期理由<textarea id="note"></textarea></label><div id="defer" hidden><label>负责人<input id="owner"></label><label>复核日期<input id="due" type="date"></label></div>
+<small id="hint" role="status"></small></form>
+<nav><button id="prev">← 上一项</button><button id="next">下一项 →</button></nav>
+</article>
+</main>
+<dialog id="run"><h2>新建复测记录</h2><p>基线保持只读。请在关闭页面前导出本轮记录，之后可再导入。</p>
+<form id="setup"><label>构建标识<input id="version" required></label><label>评审人<input id="who" required></label><label>设备与环境<input id="device" required></label><div class="end"><button type="button" id="cancel">取消</button><button class="primary">创建</button></div></form></dialog>
+<dialog id="zoom"><button>关闭</button><img alt="证据原图"></dialog>
+<input type="file" id="file" accept=".json" hidden>
+<script>
+const data={"cases":[{"id":"U01","area":"首页","priority":"P1","title":"一个入口只留一个名称","steps":"在工具页逐项读出能点击的名称，遮住副标题再走一遍。","expect":"主入口和四个工具只留醒目的动作名。解释行、格式串、重复箭头、页尾口号均为零。进入工具后仍能选到相应格式。","result":"F","observed":"PDF 编辑等四个入口都挂有解释或格式举例，主入口还复述合成结果。","assets":["home"],"source":"Home.kt 101, 180–225, 268"},{"id":"U02","area":"首页","priority":"P1","title":"快捷工具不能靠小字辨认","steps":"逐一辨认 PDF 转图片、合并、拆分和字幕转换，比较同图标不同语义。","expect":"无法单凭图形识别的操作改用主标签。宽度不够时减少列数，不能把唯一的名字缩小或直接删掉。","result":"F","observed":"12 个快捷项使用 12 sp 标签，部分图标难区分转换方向。","assets":["home"],"source":"Home.kt 108–161"},{"id":"U03","area":"编辑","priority":"P1","title":"消除画布旁的操作说明","steps":"进入裁剪和页面整理，依次检查文件名、页码、手柄和操作提示。","expect":"保留选区和真实尺寸，教程移到按需帮助。确定的旋转和撤销可只用图标。页码、范围、精确值只保留一处主读数。","result":"F","observed":"裁剪框已有四角手柄，画面下还常驻整句拖动教程。页面整理也有操作说明。","assets":["crop","pdf"],"source":"Canvas.kt 255, 317, 370, 436"},{"id":"U04","area":"编辑","priority":"P0","title":"精简后仍能预判输出后果","steps":"组合测试带 P3 的图片、裁过的 PDF 转 TXT、签名 PDF、无声 GIF，检查导出确认与读屏。","expect":"仅在会发生色域降级、裁剪范围外泄、音轨丢失等风险时，在执行前提供醒目的结论与返回修改入口。签名保护不失效。","result":"?","observed":"源码有多处风险说明。尚未验证绕过输出面板直接导出时是否全部可知。","assets":["pdf","crop"],"source":"Editor.kt 225, 414 · Inspector.kt 101–103, 176"},{"id":"U05","area":"任务","priority":"P1","title":"结果本身就是操作对象","steps":"完成单文件转换，在保存前后统计能打开或分享同一结果的入口。","expect":"首屏直接看到文件名与当前主动作。单项只保留一套打开、分享入口。多项才出现批量动作。待保存和已保存不能混淆。","result":"F","observed":"顶部有结果卡、摘要、打开、分享、返回编辑，下面又有文件行和分享按钮，文件名排在第二层。","assets":["task","rest"],"source":"Tasks.kt 93–171, 178–202"},{"id":"U06","area":"任务","priority":"P1","title":"任务空态直接给出下一步","steps":"清空工作区，检查剩余文案和主操作。","expect":"只保留清晰的空状态和一个可执行入口，点击后能选文件。错误状态提供具体原因与恢复动作。","result":"F","observed":"空态有图标、标题、解释句和按钮，解释句重复页面用途。","assets":["empty"],"source":"Tasks.kt 46–52"},{"id":"U07","area":"任务","priority":"P1","title":"仅移除一个输出","steps":"导出批量结果。分别左滑、右滑、长按及用更多菜单操作第二项。","expect":"三个手势和可见按钮均能到达同一项的移除动作，批量保存不会包含被移除项。处理中不能误取消整批。","result":"F","observed":"已保存行只有打开与分享。当前数据模型以批次为单位，缺少逐项移除入口。","assets":["rest","tasks","task"],"source":"Tasks.kt 166–202 · Workspace.kt 230–260, 459–475"},{"id":"U08","area":"历史","priority":"P1","title":"从文件名辨认历史","steps":"寻找一份刚保存的文件，检查折叠态、展开态及同名记录。","expect":"单文件直接展示名称并可打开。多文件才折叠，名称优先。重名时再显示区分信息，失效记录可单独移除。","result":"F","observed":"仅 1 个文件也先显示操作类型、数量和时间，需要展开才知道文件名。","assets":["reduced","history-open"],"source":"Tasks.kt 205–255"},{"id":"U09","area":"历史","priority":"P1","title":"单条移除和清空分开","steps":"展开一组历史，长按某一条，寻找不影响其余文件的移除方式。","expect":"项、组、全部三个层次名称明确。只移除当前记录，可撤销。批次最后一项移除后不留空组。清空放更多菜单内，需确认。","result":"F","observed":"只有清空记录，长按文件行没有行级菜单。","assets":["long","history-open","gestures"],"source":"Tasks.kt 226–260"},{"id":"U10","area":"设置","priority":"P1","title":"设置行只显示名称和当前选择","steps":"先看主题和历史开关，再找本机处理及开源许可。","expect":"主题行带当前值，布尔项整行可点且只切换一次。隐私、历史保留规则、版本和许可在明确入口下可查。关闭记录不暗示清空。","result":"F","observed":"界面常驻多行说明、版本和隐私段落，配置、解释和信息页混在一起。","assets":["settings"],"source":"Tasks.kt 295–324"},{"id":"U11","area":"全局","priority":"P0","title":"删除边界与撤销一致","steps":"用同名文件、两条引用同一目录的记录、部分失败和重试，执行移除、撤销、进程重启。","expect":"外部文件内容和授权无误删。撤销恢复原项和顺序，连续操作不串项。重试不复活主动移除项。用前后哈希和可读性记录举证。","result":"?","observed":"现有清除逻辑涉及整批内部副本或持久化授权，不能据此断言单删安全。","assets":["task","history-open"],"source":"Workspace.kt 147–159, 230–257, 459–502, 542–556"},{"id":"U12","area":"全局","priority":"P1","title":"窄屏大字优先改布局","steps":"在 320 dp 宽、系统字体 200% 下打开已保存的单文件任务，与同宽默认字体比较。","expect":"主按钮可改成纵排或独立操作。单个双字动词不拆行，数字与单位保持在一起。首屏能辨认当前文件和主动作。","result":"F","observed":"结果标题的末字单独换行，“分享”被挤成两个单字行。","assets":["compact200","compact","font200"],"source":"Tasks.kt 93–150"},{"id":"U13","area":"全局","priority":"P1","title":"图标有名称，操作可替代","steps":"开启 TalkBack 和开关控制，逐行操作，重点试裁剪、时间轴、颜色和页面排序。","expect":"交互图标读出动作、对象和状态，装饰图形不重复播报。无需拖动也能完成关键任务。触控目标至少 48 × 48 dp，邻项不重叠。","result":"?","observed":"拖动区已有描述，尚未逐项验收可调语义、读屏焦点和等价入口。","assets":["crop","history-open"],"source":"StudioControls.kt 163–170, 252–278, 340–354"},{"id":"U14","area":"全局","priority":"P1","title":"两套主题和状态都有层次","steps":"检查浅深、动态配色、禁用、按下及错误，实测最终合成色。","expect":"关键文本目标 4.5∶1，识别控件必需的图形目标 3∶1。状态不只靠颜色。无多余投影和不明分界。","result":"?","observed":"留有浅深主题截图，未覆盖动态配色、所有状态和背景。","assets":["rest","night"],"source":"Theme.kt · Components.kt"},{"id":"U15","area":"底栏","priority":"P1","title":"选中底要托住图标和名称","steps":"稳定后框选蓝色底与标签内容，再检查放大系统字体。","expect":"选中背景包含图标和保留的主标签，内容下沿再留 4–6 dp。随字体和内容增高，避开系统导航指示条。","result":"F","observed":"普通底栏蓝底实测 184 × 84 px，命中区域为 346 × 147 px。蓝底止于图标区，文字落在外面。","assets":["rest","font200","night"],"source":"StudioControls.kt 42–64, 78–100"},{"id":"U16","area":"编辑","priority":"P2","title":"保留直接操控的空间关系","steps":"从 PDF 页面模式切到裁剪，观察对象、缩略条与工具是否还在同屏。","expect":"当前选中页、真实画面与当前模式能同时辨认。切换无需退出任务。仅限默认字号竖屏样本。","result":"P","observed":"当前样本里可预览整页，裁剪框直接叠加在文档上，底部工具仍可见。","assets":["pdf","crop"],"source":"Editor.kt · Canvas.kt"},{"id":"U17","area":"全局","priority":"P1","title":"边界窗口和输入方式","steps":"在横屏、分屏、600 和 840 dp 下输入文件名，再用手势和三键返回。","expect":"软键盘不挡主动作，底栏与侧栏只出现一套。旋转、分屏后选中对象与编辑值保留。","result":"?","observed":"本轮未覆盖这些组合。","assets":[],"source":"Components.kt 180–225 · Editor.kt"},{"id":"U18","area":"全局","priority":"P2","title":"去掉模板后还能认出工具","steps":"遮住品牌名，比较首页、任务、历史、设置、编辑，记录第一眼读到的对象。","expect":"用户能指出要操作的真实文件和下一步。每个容器、颜色与箭头都能解释其分组、动作或风险用途。","result":"?","observed":"需要真实使用者进行首次识别，不能用静态扫描代替。","assets":["home","rest","history-open","settings","pdf"],"source":"跨页面设计评审"},{"id":"M01","area":"底栏","priority":"P1","title":"按下时只有一层反馈","steps":"按住未选的任务 550 ms，再松开。对照按下和静止原图。","expect":"同一时间只有一个选中底。按下可让图标收缩或同轮廓变色，不能叠出一块独立大底。检查上边线与系统栏是否重复绘制。","result":"F","observed":"原蓝底仍在，同时出现另一块整列宽的灰色圆角底。灰底像第二个选中项，稳定后消失。","assets":["pressed","rest","dock"],"source":"StudioControls.kt 49–79 · Components.kt 208–215"},{"id":"M02","area":"底栏","priority":"P1","title":"快速改选能到达最后一项","steps":"播放录屏约 3.19–3.96 秒，连续切换后暂停。","expect":"最后一次点击决定目的地，停止后图标、底色、标题和内容一致。只对本次序列判定。","result":"P","observed":"高亮中途改向，最终回到工具，中心约 x=194.5 px。该证据只验证最终位置。","assets":["dock","home"],"source":"StudioControls.kt 32–40 · MainActivity.kt 271–292"},{"id":"M03","area":"底栏","priority":"P2","title":"跨两格也只轻弹一次","steps":"比较相邻切换与历史直达工具的轨迹，约 2.45–3.09 秒。","expect":"越界量不超过行程 8% 且最多 8 dp，只有一次可见回弹。换宽度、反向、RTL 也不碰屏幕边缘。","result":"F","observed":"长跳回弹最低约 x=144 px，目标约 x=194 px，越过约 19 dp。按本项目初版尺度过大。","assets":["dock"],"source":"StudioControls.kt 32–63"},{"id":"M04","area":"任务","priority":"P1","title":"横滑或长按松手不能打开文件","steps":"在任务结果行中部右滑，返回再长按 970 ms 后松手。","expect":"超过手势阈值或已识别长按即取消本次打开。横滑跟手露出行级操作，长按出现同一操作，松手不穿透。","result":"F","observed":"两次都进入外部 PDF 阅读器，用户意图被解释为点按。","assets":["tasks","rest"],"source":"Tasks.kt 178–202"},{"id":"M05","area":"历史","priority":"P1","title":"历史项手势与任务一致","steps":"在历史展开行左滑，返回后长按 1250 ms 再松开。","expect":"与任务同样仲裁。垂直滚动、系统边缘返回、中断、点菜单关闭均不打开文件。滑动本身不破坏数据。","result":"F","observed":"两次都打开外部阅读器。长按时只有行底变暗，没有逐项操作。","assets":["gestures","long","swipe"],"source":"Tasks.kt 238–254"},{"id":"M06","area":"全局","priority":"P0","title":"移除与撤销始终对应同一对象","steps":"露出操作后变更排序或接收进度更新，再依次移除两项并撤销。","expect":"按稳定身份处理，非列表下标。删除提交一次，邻项平滑补位，撤销恢复原项与焦点，动画关闭时结果相同。","result":"?","observed":"没有单项移除流程可供验证。","assets":[],"source":"Workspace.kt · Model.kt 177–195"},{"id":"M07","area":"历史","priority":"P1","title":"展开时保留原行锚点","steps":"展开和收起一组，核对内容显隐、箭头、相邻项及语义状态。","expect":"展开图标、内容显隐和相邻项让位同向。半途反向不跳顶或丢焦点，读屏同步折叠态。","result":"F","observed":"实现直接按条件插入列表项，组头一直向右，缺少展开状态指示和对应过渡。","assets":["history-open","reduced"],"source":"Tasks.kt 237–254 · Components.kt 55–60"},{"id":"M08","area":"设置","priority":"P1","title":"选择变化只反馈一次","steps":"连点主题与历史开关，触控行、开关本体和读屏各试一次。","expect":"按下即反馈，落点和实际持久值一致。不闪白、不双切、不重复播报，列表位置不变。","result":"?","observed":"尚未录制开关、主题切换及中途返回。","assets":["settings"],"source":"Tasks.kt 299–324"},{"id":"M09","area":"编辑","priority":"P1","title":"拖动时跟手，松手后再吸附","steps":"拖动裁剪角、时间轴和调色滑杆，途中取消，松开后撤销再重做。","expect":"拖动过程无额外弹性延迟。松手只产生一条编辑记录，取消恢复原值。精确边界不越界，缩略图与导出一致。","result":"?","observed":"静态截图只证明有控件，不能证明跟手性。","assets":["crop"],"source":"StudioControls.kt 163–335 · Canvas.kt"},{"id":"M10","area":"编辑","priority":"P1","title":"切换检查器不跳画布","steps":"交替点击三个编辑模式，含不同面板高度和键盘打开场景。","expect":"模式、工具与图像保持同一对象，旧控件退出后立即失去命中。尺寸过渡连续，无空白帧。","result":"?","observed":"有进入与退出动画，尚未测量高度跳变、命中层和预览连续性。","assets":["pdf","crop"],"source":"StudioControls.kt 108–119 · Editor.kt"},{"id":"M11","area":"全局","priority":"P1","title":"关闭动画仍能操作","steps":"令系统动画倍率为 0，切页、长按、移除、撤销及切换编辑器，逐项对照正常模式。","expect":"不依赖动效结束回调提交数据。非必要位移消失，选择、确认和错误仍能靠静态状态辨认。","result":"?","observed":"已采集关闭动画后历史页终态，其他路径和中间帧还需验证。","assets":["reduced"],"source":"MainActivity.kt · StudioControls.kt"},{"id":"M12","area":"全局","priority":"P1","title":"用真机测最慢的帧","steps":"在固定真机用可分析构建重复底栏连切、百项滑动和拖动裁剪。","expect":"按动效规范检查 P95、P99 和慢帧归因。保留设备、刷新率、温度、迭代数和原始 trace，不能以视频帧率代替。","result":"?","observed":"模拟器录屏只用于观察，尚无真机帧耗时数据。","assets":[],"source":"性能专项"},{"id":"M13","area":"任务","priority":"P1","title":"异步任务有开始、结束与恢复","steps":"分别触发处理中、部分成功、用户取消、权限失效和连续重试。","expect":"未知时长不伪造进度。取消和重试不重复执行。焦点、列表位置和对应文件不跳变，恢复动作一直能找到。","result":"?","observed":"本次只采集了空、待保存、已保存。","assets":["empty","task","rest"],"source":"Tasks.kt 27–175 · Workspace.kt"},{"id":"M14","area":"全局","priority":"P2","title":"返回方向与入口一致","steps":"从任务进历史，从首页进设置，从编辑页退出，再对返回手势做半途取消。","expect":"平级与深入的运动关系可区分，返回跟随原路径。半途取消留在原对象，导航与内容不出现两个落点。","result":"?","observed":"当前切页用索引确定进入方向，设置也在同一过渡分支。尚未验证层级返回和取消行为。","assets":[],"source":"MainActivity.kt 236–295"}],"revision":"5c88b571d895e1b3","build":"Convert 2.0.0","trace":[[0,194.5],[1018,193.5],[1029,193.5],[1258,250.5],[1274,497.5],[1308,540.5],[1325,538.5],[1341,540.5],[1358,540.5],[1374,540.5],[1391,540.5],[1406,540.5],[1426,540.5],[1441,540.5],[1458,540.5],[1475,540.5],[1492,540.5],[1509,540.5],[1525,540.5],[1542,540.5],[1559,540.5],[1575,540.5],[1591,540.5],[1608,540.5],[1624,540.5],[1641,540.5],[1656,540.5],[1675,540.5],[1692,540.0],[1725,555.5],[1742,597.0],[1758,650.5],[1775,704.5],[1793,759.0],[1809,806.5],[1825,841.5],[1841,869.5],[1858,891.5],[1874,901.5],[1892,908.5],[1908,910.5],[1924,910.5],[1942,907.5],[1958,903.5],[1975,899.5],[1992,895.5],[2009,891.5],[2024,890.5],[2041,886.5],[2058,886.5],[2075,884.5],[2092,886.5],[2108,886.5],[2125,886.5],[2143,886.5],[2160,886.5],[2179,886.5],[2195,886.5],[2211,886.5],[2226,886.5],[2244,886.5],[2259,886.5],[2276,886.5],[2292,886.5],[2308,886.5],[2324,886.5],[2342,886.5],[2358,886.5],[2379,886.5],[2392,886.5],[2435,885.5],[2449,855.0],[2475,775.5],[2496,663.5],[2515,556.5],[2525,447.5],[2559,354.5],[2577,224.5],[2596,185.5],[2621,162.5],[2630,148.5],[2671,143.5],[2679,150.5],[2718,158.5],[2740,181.5],[2764,186.5],[2773,190.5],[2813,194.5],[2838,196.5],[2846,197.0],[2882,198.5],[2893,194.5],[2933,194.5],[2941,194.5],[2981,194.5],[3007,194.5],[3018,194.5],[3059,194.5],[3084,194.5],[3092,194.5],[3138,193.5],[3147,193.5],[3192,225.5],[3210,304.0],[3228,416.5],[3247,632.5],[3268,704.5],[3285,740.5],[3293,744.5],[3325,700.5],[3346,700.5],[3382,667.5],[3401,546.5],[3407,467.5],[3442,325.5],[3463,227.5],[3483,196.0],[3504,175.5],[3524,163.5],[3556,158.5],[3564,162.5],[3604,168.5],[3616,179.5],[3642,183.5],[3683,191.5],[3703,194.5],[3733,194.5],[3743,194.5],[3795,194.5],[3808,194.5],[3848,194.5],[3859,194.5],[3900,194.5],[3909,194.5],[3952,194.5],[3961,194.5],[4003,194.5],[4012,194.5],[4056,194.5],[4066,194.5],[4113,194.5],[4138,194.5],[4147,194.5],[4188,194.5],[4197,194.5],[4239,194.5],[4248,194.5],[4297,194.5],[4323,194.5],[4332,194.5],[4373,194.5],[4381,194.5],[4425,194.5],[4443,194.5],[4484,194.5],[4495,194.5],[4532,194.0],[4552,194.0],[4592,209.5],[4614,250.5],[4625,305.5],[4650,413.5],[4709,555.5],[4795,557.5],[4875,544.5],[4892,540.5],[4909,540.5],[4975,540.5],[5060,540.5],[5098,540.0],[5120,540.0],[5158,523.5],[5180,483.0],[5202,428.5],[5213,320.5],[5242,270.5],[5262,211.5],[5282,190.5],[5292,179.5],[5342,171.5],[5355,170.5],[5408,173.5],[5418,179.5],[5459,183.5],[5485,192.5],[5506,194.5],[5535,194.5],[5543,194.5],[5585,194.5],[5593,194.5],[5634,194.5],[5644,194.5],[5696,194.5],[5721,194.5],[5730,194.5],[5770,194.5],[5778,194.5],[5820,194.5],[5827,194.5],[5870,194.5],[5889,194.5],[5919,194.5],[5927,194.5],[5968,194.5],[5988,194.5],[6008,194.5]],"labels":{"home":"工具首页","crop":"裁剪","pdf":"页面","settings":"设置","history-open":"展开记录","reduced":"关闭动画","empty":"任务空态","font200":"200% 字号","compact":"320 dp","compact200":"320 dp · 200%","night":"深色模式","pressed":"按下","rest":"已保存","task":"待保存","long":"长按中","swipe":"误打开","dock":"导航录屏","gestures":"历史录屏","tasks":"任务录屏"}};
+const $=id=>document.getElementById(id),names={F:"待整改",P:"通过","?":"待测",D:"延期"};
+const elem=(tag,txt,cl)=>{let e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cl)e.className=cl;return e};
+const cases=data.cases;let active=cases.find(c=>c.id===location.hash.slice(1))||cases.find(c=>c.id==="M01");
+let tab="",run=null,filtered=[],dirty=false,clip="";
+function decision(c){return run?run.records[c.id].result:c.result}
+for(const area of new Set(cases.map(c=>c.area)))$('area').append(new Option(area,area));
+function list(reselect=true){
+ filtered=cases.filter(c=>c.id.startsWith(tab)&&(!$('area').value||c.area===$('area').value)&&(!$('state').value||decision(c)===$('state').value));
+ if(reselect&&!filtered.includes(active))active=filtered[0];
+ const count=s=>cases.filter(c=>decision(c)===s).length;
+ $('count').textContent=filtered.length+" / "+cases.length+" 项  ·  全局 "+count("F")+" 待整改  "+count("?")+" 待测";
+ $('list').replaceChildren();
+ if(!filtered.length)$('list').append(elem('p','没有匹配项'));
+ for(const c of filtered){
+  const b=elem('button'),s=decision(c);
+  b.append(elem('span',c.id,'code '+(s==='?'?'q':s)),elem('span',c.title));b.setAttribute('aria-current',String(c===active));
+  b.setAttribute('aria-label',c.id+' '+c.title+' '+names[s]);b.onclick=()=>{active=c;show()};$('list').append(b)
+ }
+ const i=filtered.indexOf(active);
+ $('prev').disabled=i<=0;$('next').disabled=!filtered.length||i===filtered.length-1;
+ $('prev').onclick=()=>{active=filtered[i-1];show()};$('next').onclick=()=>{active=filtered[i+1];show()};
+}
+function plot(video){
+ const trace=data.trace,max=trace.at(-1)[0],x=t=>Math.round(480*t/max),y=p=>82-p*.083;
+ const coords=trace.filter(p=>p[1]!==null).map(p=>x(p[0])+','+y(p[1])).join(' ');
+ $('plot').innerHTML='<svg viewBox="0 0 480 88" role="img" aria-label="选中背景水平位置随时间变化。纵轴从下往上为工具、任务、历史"><path d="M0 8H480 M0 37H480 M0 66H480" stroke="#e1e7f0"/><polyline fill="none" stroke-width="2" stroke="#215dd9" points="'+coords+'"/><line id="cursor" x1="0" x2="0" y1="0" y2="88" stroke="#e95934" stroke-width="2"/></svg><div class="player"><button id="jump">跨两格</button><button id="rapid">连续改选</button><button id="hold">按住</button><button id="speed">0.25×</button><span id="ms"></span></div>';
+ $('plot').hidden=false;
+ const update=()=>{if(!video.isConnected||!$('cursor'))return;const t=video.currentTime*1000;$('cursor').setAttribute('transform','translate('+x(t)+' 0)');$('ms').textContent=(t/1000).toFixed(2)+' s';if(!video.paused)requestAnimationFrame(update)};
+ video.onplay=video.onseeked=video.onpause=update;
+ $('plot').querySelector('svg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();video.pause();video.currentTime=max/1000*(e.clientX-r.x)/r.width};
+ for(const [id,v] of [['jump',2.33],['rapid',3.05],['hold',4.03]])$(id).onclick=()=>{video.currentTime=v;video.play()};
+ $('speed').onclick=()=>{video.playbackRate=video.playbackRate===1?.25:1;$('speed').textContent=video.playbackRate===1?'0.25×':'1×'};
+}
+function media(a){
+ clip=a;$('plot').hidden=true;$('plot').replaceChildren();$('clips').replaceChildren();$('evidence').replaceChildren();
+ $('original').hidden=!a;
+ if(!a){$('evidence').append(elem('div',active?'待补充该场景的实测证据':'请调整左侧筛选条件','blank'));return}
+ const movie=['tasks','dock','gestures'].includes(a),m=elem(movie?'video':'img');
+ m.src='evidence/'+a+(movie?'.mp4':'.png');$('original').href=m.src;
+ if(a==="pair"){
+ const pair=elem('div',undefined,'dockpair');
+ for(const [key,caption] of [['home','① 静止 · 工具'],['pressed','② 按住任务 · 两块底色'],['rest','③ 松开后 · 任务']]){
+   const f=elem('figure'),slice=elem('div',undefined,'slice'),pic=elem('img');
+   pic.src='evidence/'+key+'.png';pic.alt=caption;pic.onclick=()=>{$('zoom').querySelector('img').src=pic.src;$('zoom').showModal();$('zoom').scrollTop=$('zoom').scrollHeight};
+   slice.append(pic);f.append(elem('figcaption',caption),slice);pair.append(f)
+ }
+ $('original').hidden=true;$('evidence').append(pair)
+ }else if(movie){m.controls=true;m.muted=true;m.playsInline=true;m.preload='metadata';m.setAttribute('aria-label',data.labels[a]);if(a==='dock')plot(m)}
+ else {m.alt=data.labels[a];m.onclick=()=>{$('zoom').querySelector('img').src=m.src;$('zoom').showModal();$('zoom').scrollTop=0}}
+ if(a!=='pair')$('evidence').append(m);
+ const keys=active.id==='M01'?['pair',...active.assets]:active.assets;
+ for(const key of keys){
+   let b=elem('button',key==='pair'?'对照':data.labels[key],a===key?'active':'');b.setAttribute('aria-pressed',a===key);b.onclick=()=>media(key);$('clips').append(b)
+ }
+}
+function show(){
+ list();
+ const c=active;
+ $('base').hidden=!run;$('start').textContent=run?'新建复测':'开始复测';$('build').textContent=run?run.build+' · 复测':data.build+' · 基线';
+ $('copy').hidden=!c;$('edit').hidden=!run||!c;$('meta').replaceChildren();$('name').textContent=c?c.title:'无匹配项';media(c?.id==='M01'?'pair':c?.assets[0]);
+ if(!c)return;
+ try{history.replaceState(null,'','#'+c.id)}catch{}
+ const s=decision(c);
+ $('meta').append(elem('span',c.id,'code'),elem('span',c.area),elem('span',c.priority),elem('strong',names[s],s));
+ for(const key of ['observed','steps','expect'])$(key).textContent=c[key];
+ $('src').textContent=c.source;
+ document.querySelector('article').scrollTop=0;
+ const current=$('list').querySelector('[aria-current=true]');
+ if(current){const box=current.getBoundingClientRect(),panel=document.querySelector('aside');if(innerWidth<=720)$('list').scrollLeft=current.offsetLeft-20;else{const top=document.querySelector('.bar').getBoundingClientRect().bottom,bottom=panel.getBoundingClientRect().bottom;if(box.top<top)panel.scrollTop-=top-box.top+4;else if(box.bottom>bottom)panel.scrollTop+=box.bottom-bottom+Math.min(200,(bottom-top)*.43)}}
+ if(!run)return;
+ const record=run.records[c.id];$('context').textContent=run.reviewer+' · '+run.device;
+ $('decision').lastElementChild.disabled=c.priority!=='P2';$('decision').value=record.result;
+ $('proof').value=record.evidence;for(let id of ['note','owner','due'])$(id).value=record[id]||'';
+ $('defer').hidden=record.result!=='D';$('hint').textContent='导出后用 review.py gate 核验。'
+}
+$('edit').onsubmit=e=>e.preventDefault();
+$('edit').oninput=()=>{
+ let r=run.records[active.id];r.result=$('decision').value;r.evidence=$('proof').value;for(const key of ['note','owner','due'])r[key]=$(key).value;
+ dirty=true;$('defer').hidden=r.result!=='D';
+ $('hint').textContent=r.result!=='?'&&(!r.evidence.trim()||!r.note.trim())?'结论需附实测证据和记录。':'本轮修改尚未导出。';
+ $('meta').lastChild.textContent=names[r.result];$('meta').lastChild.className=r.result;
+ list(false)
+};
+function resetFilters(){tab="";$('area').value=$('state').value='';for(let e of $('tabs').children){e.classList.toggle('active',!e.dataset.tab);e.setAttribute('aria-pressed',!e.dataset.tab)}}
+for(const b of $('tabs').children)b.onclick=()=>{tab=b.dataset.tab;for(const e of $('tabs').children){e.classList.toggle('active',b===e);e.setAttribute('aria-pressed',b===e)}show()};
+$('area').onchange=$('state').onchange=show;
+const allow=()=>!dirty||confirm('放弃尚未导出的复测记录？');
+$('start').onclick=()=>{if(allow())$('run').showModal()};
+$('cancel').onclick=()=>$('run').close();$('zoom').querySelector('button').onclick=()=>$('zoom').close();
+$('setup').onsubmit=e=>{
+ e.preventDefault();
+ if(['version','who','device'].some(k=>!$(k).value.trim()))return;
+ run={revision:data.revision,build:$('version').value.trim(),reviewer:$('who').value.trim(),device:$('device').value.trim(),records:Object.fromEntries(cases.map(c=>[c.id,{result:'?',evidence:'',note:''}]))};
+ dirty=true;$('run').close();resetFilters();show()
+};
+$('base').onclick=()=>{if(allow()){run=null;dirty=false;resetFilters();show()}};
+$('save').onclick=()=>{
+ const doc=run||{revision:data.revision,build:data.build,reviewer:'KUI 基线评审',device:'Android 16 ARM64 模拟器',records:Object.fromEntries(cases.map(c=>[c.id,{result:c.result,evidence:c.assets.join(', '),note:c.observed}]))};
+ let a=elem('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));a.download='KUI-'+(run?'review':'baseline')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);dirty=false;if(run)$('hint').textContent='已请求下载本轮记录。'
+};
+$('load').onclick=()=>{if(allow())$('file').click()};
+$('file').onchange=async e=>{
+ try{
+ const d=JSON.parse(await e.target.files[0].text());
+ if(d.revision!==data.revision||!['build','reviewer','device'].every(k=>typeof d[k]==='string'&&d[k].trim())||Object.keys(d.records).length!==cases.length||!cases.every(c=>{let r=d.records[c.id];return r&&Object.hasOwn(names,r.result)&&(r.result!=='D'||c.priority==='P2')&&['evidence','note'].every(k=>typeof r[k]==='string')}))throw Error();
+ run=d;dirty=false;resetFilters();show()
+ }catch{alert('记录格式或规则版本不匹配，未导入。')}finally{e.target.value=''}
+};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
+resetFilters();show();
+</script>
+</body>
+</html>
